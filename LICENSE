@@ -1,25 +1,28 @@
-Non-Commercial License (modified from MIT License)
+dsh-deepsleep Noncommercial License
 
 Copyright (c) 2026 dsh-deepsleep contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to use,
-copy, modify, merge, publish and distribute the Software for non-commercial
-purposes only, subject to the following conditions:
+copy, modify, merge, publish and distribute the Software, and to permit
+persons to whom the Software is furnished to do so, FOR NONCOMMERCIAL
+PURPOSES ONLY, subject to the following conditions:
 
 1. The above copyright notice and this permission notice shall be included in
    all copies or substantial portions of the Software.
 
-2. The Software, in whole or in part, and any derivative work may not be
-   sold, sublicensed, rented, or used to provide any paid product or service,
-   nor bundled with or into any product or service for which payment is
-   charged. Derivative works must be licensed under the same non-commercial
-   terms.
+2. Commercial use of the Software is prohibited. Without prior written
+   permission from the copyright holders, no person or organization may use
+   the Software, directly or indirectly, for any profit-making or commercial
+   purpose, including but not limited to: selling or sublicensing the
+   Software or any derivative works, charging fees for access to,
+   distribution of, or support for the Software, or using the Software to
+   provide paid services or otherwise generate revenue.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
