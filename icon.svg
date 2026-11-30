@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" role="img" aria-label="Deep sleep memory">
+  <defs>
+    <linearGradient id="dshDeepsleepMoon" x1="0.15" y1="0.1" x2="0.85" y2="0.95">
+      <stop offset="0" stop-color="#4f6fd8"/>
+      <stop offset="1" stop-color="#2a3f9e"/>
+    </linearGradient>
+    <mask id="dshDeepsleepCut">
+      <rect x="0" y="0" width="36" height="36" fill="#ffffff"/>
+      <circle cx="25.4" cy="11.6" r="8.6" fill="#000000"/>
+    </mask>
+  </defs>
+  <circle cx="17" cy="17.4" r="11.2" fill="url(#dshDeepsleepMoon)" mask="url(#dshDeepsleepCut)"/>
+  <circle cx="26.6" cy="7.6" r="1.45" fill="#4f6fd8"/>
+  <circle cx="28.9" cy="13.4" r="0.95" fill="#4f6fd8" fill-opacity="0.62"/>
+  <circle cx="8.4" cy="27.2" r="1.5" fill="#2a3f9e" fill-opacity="0.55"/>
+  <circle cx="12.7" cy="30.1" r="1.05" fill="#2a3f9e" fill-opacity="0.32"/>
+  <circle cx="5.6" cy="22.4" r="0.85" fill="#2a3f9e" fill-opacity="0.72"/>
+</svg>
