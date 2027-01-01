@@ -30,6 +30,10 @@ window.__ModuleLoader__.load({
       segmentBound: '本会话已导入人格「{name}」，读到的是它梦醒后压缩过的记忆。',
       segmentNewPlaceholder: '新人格的名字',
       segmentCreate: '新建人格',
+      renameSegment: '改名',
+      renameSave: '保存',
+      renameCancel: '取消',
+      renamePlaceholder: '新的人格名字',
       importSegment: '导入到本会话',
       unimportSegment: '解除导入',
       close: '关闭',
@@ -93,6 +97,10 @@ window.__ModuleLoader__.load({
       segmentBound: 'This session imported persona "{name}"; it reads that persona\'s condensed memory.',
       segmentNewPlaceholder: 'New persona name',
       segmentCreate: 'New persona',
+      renameSegment: 'Rename',
+      renameSave: 'Save',
+      renameCancel: 'Cancel',
+      renamePlaceholder: 'New persona name',
       importSegment: 'Import into this session',
       unimportSegment: 'Unimport',
       close: 'Close',
@@ -115,7 +123,7 @@ window.__ModuleLoader__.load({
       tabMemories: 'Memories',
       tabTags: 'Tags',
       tabFaded: 'Faded',
-      emptyMemories: 'No memories yet. Press Sleep now to consolidate your sessions.',
+      emptyMemories: 'No memories yet. Press Start dreaming to consolidate your sessions.',
       emptyTags: 'No tags yet. A tag appears when repeated content is merged.',
       emptyFaded: 'Nothing has faded yet.',
       active: 'active',
@@ -297,6 +305,7 @@ window.__ModuleLoader__.load({
 }
 .ds-seg-hint { font-size: 10.5px; line-height: 15px; color: var(--dsw-alias-label-tertiary); }
 .ds-seg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ds-seg-rename { display: flex; align-items: center; gap: 5px; }
 .ds-btn-small { height: 24px; padding: 0 8px; font-size: 11px; }
 .ds-seg-input {
   flex: 1; min-width: 80px; height: 24px; padding: 0 7px;
@@ -419,6 +428,8 @@ window.__ModuleLoader__.load({
       /** Where the next cycle should land, chosen before or after running it. */
       const [sleepTarget, setSleepTarget] = React.useState('')
       const [segmentDraft, setSegmentDraft] = React.useState('')
+      const [renaming, setRenaming] = React.useState(false)
+      const [renameDraft, setRenameDraft] = React.useState('')
       const [segmentOp, setSegmentOp] = React.useState(false)
       const mounted = React.useRef(true)
 
@@ -443,6 +454,7 @@ window.__ModuleLoader__.load({
       const segments = state?.segments ?? []
       const boundSegment = state?.bound ?? null
       const activeSegment = viewSegment ?? boundSegment ?? segments[0]?.id ?? null
+      const activeName = segments.find(row => row.id === activeSegment)?.name ?? ''
 
       const reloadFor = React.useCallback(async (segmentId) => {
         try {
@@ -503,7 +515,41 @@ window.__ModuleLoader__.load({
           if (!mounted.current) return
           setSegmentDraft('')
           setSleepTarget(result?.segment?.id ?? '')
+          setRenaming(false)
+          setRenameDraft('')
           await reloadFor(result?.segment?.id ?? null)
+        } catch (failure) {
+          if (mounted.current) setError(failure instanceof Error ? failure.message : t('unavailable'))
+        } finally {
+          if (mounted.current) setSegmentOp(false)
+        }
+      }
+
+      /** Open the inline editor for the persona currently selected in the panel. */
+      const startRename = () => {
+        if (activeSegment === null) return
+        setError('')
+        setRenameDraft(activeName)
+        setRenaming(true)
+      }
+
+      const cancelRename = () => {
+        setRenaming(false)
+        setRenameDraft('')
+      }
+
+      const saveRename = async () => {
+        if (segmentOp || activeSegment === null || !renaming) return
+        const next = renameDraft.trim()
+        if (next === '' || next === activeName) return
+        setSegmentOp(true)
+        setError('')
+        try {
+          await api.segmentOp('update', { id: activeSegment, name: next })
+          if (!mounted.current) return
+          setRenaming(false)
+          setRenameDraft('')
+          await reloadFor(activeSegment)
         } catch (failure) {
           if (mounted.current) setError(failure instanceof Error ? failure.message : t('unavailable'))
         } finally {
@@ -603,6 +649,35 @@ window.__ModuleLoader__.load({
         }, '✕'))
 
       /* Segment bar: what this session reads, and where a cycle lands. */
+      const renameRow = renaming
+        ? h('div', { className: 'ds-seg-rename' },
+          h('input', {
+            type: 'text',
+            className: 'ds-seg-input',
+            placeholder: t('renamePlaceholder'),
+            value: renameDraft,
+            maxLength: 80,
+            autoFocus: true,
+            onChange: (event) => { setRenameDraft(event.target.value) },
+            onKeyDown: (event) => {
+              if (event.key === 'Enter') { event.preventDefault(); void saveRename() }
+              if (event.key === 'Escape') { event.preventDefault(); cancelRename() }
+            },
+          }),
+          h('button', {
+            type: 'button',
+            className: 'ds-btn ds-btn-small',
+            disabled: segmentOp || renameDraft.trim() === '' || renameDraft.trim() === activeName,
+            onClick: () => { void saveRename() },
+          }, t('renameSave')),
+          h('button', {
+            type: 'button',
+            className: 'ds-btn ds-btn-small',
+            disabled: segmentOp,
+            onClick: cancelRename,
+          }, t('renameCancel')))
+        : null
+
       const segmentRow = h('div', { className: 'ds-seg' },
         h('div', { className: 'ds-seg-line' },
           h('span', { className: 'ds-seg-label' }, t('segmentLabel')),
@@ -613,6 +688,8 @@ window.__ModuleLoader__.load({
               const next = event.target.value
               setViewSegment(next === '' ? null : next)
               setSleepTarget(next)
+              setRenaming(false)
+              setRenameDraft('')
             },
           },
             h('option', { value: '' }, t('segmentNone')),
@@ -635,6 +712,12 @@ window.__ModuleLoader__.load({
             disabled: segmentOp || boundSegment === null,
             onClick: () => { void unimportSegment() },
           }, t('unimportSegment')),
+          h('button', {
+            type: 'button',
+            className: 'ds-btn ds-btn-small',
+            disabled: segmentOp || activeSegment === null || renaming,
+            onClick: startRename,
+          }, t('renameSegment')),
           h('input', {
             type: 'text',
             className: 'ds-seg-input',
@@ -650,7 +733,8 @@ window.__ModuleLoader__.load({
             className: 'ds-btn ds-btn-small',
             disabled: segmentOp || segmentDraft.trim() === '',
             onClick: () => { void createSegmentFromDraft() },
-          }, t('segmentCreate'))))
+          }, t('segmentCreate'))),
+        renameRow)
 
       const actions = h('div', { className: 'ds-actions' },
         h('button', {

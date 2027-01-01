@@ -1,8 +1,8 @@
 {
   "name": "dsh-deepsleep",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "type": "module",
-  "description": "Sleep-cycle memory for DeepSeek Harness: isolate work into memory segments, consolidate past sessions, and carry a wake-up brief into a new conversation",
+  "description": "Sleep-cycle memory for DeepSeek Harness: isolate work into personas (fish selves), dream past sessions into long-term memory, and carry a wake-up brief into a new conversation",
   "license": "MIT",
   "keywords": [
     "dsh",
@@ -11,7 +11,8 @@
     "memory",
     "long-term-memory",
     "cross-session",
-    "context"
+    "context",
+    "persona"
   ],
   "exports": {
     ".": "./index.js",
@@ -30,8 +31,8 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=20",
-    "dsh": ">=0.2.0-rc.1 <1.0.0-0"
+    "node": ">=24.22.3",
+    "dsh": "^0.4.0-rc.2"
   },
   "dsh": {
     "bundle": {
@@ -52,8 +53,14 @@
     "react": ">=18"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-client-locale": { "optional": true },
-    "@deepseek-ai/dsh-client-ui-conversation": { "optional": true },
-    "react": { "optional": true }
+    "@deepseek-ai/dsh-client-locale": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-conversation": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   }
 }

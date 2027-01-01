@@ -400,6 +400,29 @@ export function apply(ctx, config) {
     return undefined
   }
 
+  /**
+   * Rename a persona. The id stays put, so bindings and memory are untouched;
+   * only the label in the index changes. Empty names and names another persona
+   * already uses are refused instead of silently resolved to the wrong one.
+   * @param id - persona id.
+   * @param name - the new display name.
+   * @returns `{ ok: true, segment, previousName }` or `{ ok: false, error, status }`.
+   */
+  const renameSegment = async (id, name) => {
+    const target = segmentIndex.segments.find(row => row.id === String(id ?? ''))
+    if (target === undefined) return { ok: false, status: 404, error: '没有找到这个「人格」。' }
+    const next = String(name ?? '').trim()
+    if (next === '') return { ok: false, status: 400, error: '人格名称不能为空。' }
+    if (next.length > 80) return { ok: false, status: 400, error: '人格名称最多 80 个字。' }
+    const clash = segmentIndex.segments.find(row => row.id !== target.id && row.name.trim() === next)
+    if (clash !== undefined) return { ok: false, status: 400, error: `已有人格叫「${next}」，换一个名字。` }
+    const updated = await updateSegment(target.id, { name: next })
+    if (updated === undefined) return { ok: false, status: 404, error: '没有找到这个「人格」。' }
+    segmentIndex = await readIndex()
+    digestCache.delete(target.id)
+    return { ok: true, segment: updated, previousName: target.name }
+  }
+
   /* -------------------------------------------------------------- */
   /* memory bank                                                     */
   /* -------------------------------------------------------------- */
@@ -1209,7 +1232,7 @@ export function apply(ctx, config) {
 
   const tool = {
     name: 'deepsleep',
-    description: 'Long-term memory across sessions. action=brief writes the wake-up document a user pastes into a fresh conversation; sleep runs a dream that consolidates past sessions; recall searches the bank; status reports it.',
+    description: 'Long-term memory across sessions. action=brief writes the wake-up document a user pastes into a fresh conversation; sleep runs a dream that consolidates past sessions; recall searches the bank; status reports it; rename changes a persona\'s display name.',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -1217,12 +1240,16 @@ export function apply(ctx, config) {
       properties: {
         action: {
           type: 'string',
-          enum: ['segments', 'import', 'unimport', 'brief', 'status', 'sleep', 'recall', 'export', 'forget', 'pin'],
-          description: 'segments (list personas), import (bind this session to one persona), unimport (unbind), brief (wake-up document), status (persona summary), sleep (dream a consolidation cycle into a persona), recall (search), export (write transcripts), forget (archive one memory), pin (keep one memory from decaying).',
+          enum: ['segments', 'import', 'unimport', 'rename', 'brief', 'status', 'sleep', 'recall', 'export', 'forget', 'pin'],
+          description: 'segments (list personas), import (bind this session to one persona), unimport (unbind), rename (change a persona\'s display name; pass segment and name), brief (wake-up document), status (persona summary), sleep (dream a consolidation cycle into a persona), recall (search), export (write transcripts), forget (archive one memory), pin (keep one memory from decaying).',
         },
         segment: {
           type: 'string',
           description: 'Segment id. Required for import; optional elsewhere when the session is already bound or only one segment exists.',
+        },
+        name: {
+          type: 'string',
+          description: 'rename: the new display name for the persona (1-80 characters, unique among personas).',
         },
         query: { type: 'string', description: 'recall: what to look for. Omit to list the strongest memories.' },
         id: { type: 'string', description: 'forget/pin: the memory id from status or recall.' },
@@ -1294,6 +1321,27 @@ export function apply(ctx, config) {
         if (sessionId !== undefined) delete bindings.sessions[String(sessionId)]
         await saveBindings()
         return { ok: true, text: '本会话已解除人格绑定，不会再读到任何人格的记忆。', data: {} }
+      }
+      if (action === 'rename') {
+        if (String(args?.name ?? '').trim() === '') {
+          return { ok: false, text: '请用 name 参数给出新的名字。', data: {} }
+        }
+        if (segmentId === undefined) {
+          return {
+            ok: false,
+            text: segmentIndex.segments.length === 0
+              ? '还没有任何人格，无法改名。'
+              : `请用 segment 参数指定要改名的人格。\n可选：${segmentIndex.segments.map(row => `\`${row.id}\`（${row.name}）`).join('、')}`,
+            data: { segments: segmentIndex.segments },
+          }
+        }
+        const result = await renameSegment(segmentId, args?.name)
+        if (!result.ok) return { ok: false, text: result.error, data: {} }
+        return {
+          ok: true,
+          text: `人格「${result.previousName}」已改名为「${result.segment.name}」。id 不变：\`${result.segment.id}\`，绑定和记忆不受影响。`,
+          data: { segmentId: result.segment.id, name: result.segment.name, previousName: result.previousName },
+        }
       }
       if (segmentId === undefined) {
         return {
@@ -1548,8 +1596,15 @@ export function apply(ctx, config) {
         return sendJson(res, 200, { ok: true, segment })
       }
       if (op === 'update') {
-        const updated = await updateSegment(String(body.id ?? ''), { name: body.name, note: body.note })
-        if (updated === undefined) return sendJson(res, 404, { error: 'no such segment' })
+        const id = String(body.id ?? '')
+        // `name` is the rename path; `note` alone still updates just the note.
+        if (body.name !== undefined) {
+          const renamed = await renameSegment(id, body.name)
+          if (!renamed.ok) return sendJson(res, renamed.status, { error: renamed.error })
+          return sendJson(res, 200, { ok: true, segment: renamed.segment })
+        }
+        const updated = await updateSegment(id, { note: body.note })
+        if (updated === undefined) return sendJson(res, 404, { error: '没有找到这个「人格」。' })
         segmentIndex = await readIndex()
         return sendJson(res, 200, { ok: true, segment: updated })
       }
