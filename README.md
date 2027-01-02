@@ -1,4 +1,4 @@
-# 深度睡眠（dsh-deepsleep）
+# 深度睡眠记忆（dsh-deepsleep）
 
 给 DeepSeek Harness 用的跨会话长期记忆。核心是一条规矩：**只有导入过人格（鱼格）的会话，才受这个插件影响**。
 
@@ -24,7 +24,7 @@ dsh plugin --profile desktop add dsh-deepsleep
 
 装完**重启一次 DSH**。
 
-当前版本 0.2.1，要求 DeepSeek Harness `^0.4.0-rc.2`（0.4.x，不含 0.5）与 Node.js 24.22.3 以上。
+当前版本 0.2.2，要求 DeepSeek Harness `^0.4.0-rc.2`（0.4.x，不含 0.5）与 Node.js 24.22.3 以上。
 
 ## 用法
 
@@ -76,7 +76,7 @@ deepsleep action=rename segment=<人格id> name=<新名字>
 
 **方式 B：贴醒来简报**
 
-1. 在旧会话里点**生成醒来简报**。
+1. 在旧会话里点**起床、回忆**。
 2. 点**复制简报**。
 3. 到新会话，把它贴成第一条消息。
 
@@ -217,5 +217,6 @@ MIT，见 [LICENSE](./LICENSE)。
 
 ## 更新记录
 
+- **0.2.2**：按钮「生成醒来简报」更名为「起床、回忆」。
 - **0.2.1**：适配 DeepSeek Harness `0.4.0-rc.2`；核对升级清单后无需改动插件代码。
 - **0.2.0**：新增人格改名；适配 DeepSeek Harness `0.4.0-rc.1`。
