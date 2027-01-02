@@ -1,4 +1,4 @@
-# 深度睡眠记忆（dsh-deepsleep）
+# 深度睡眠（dsh-deepsleep）
 
 给 DeepSeek Harness 用的跨会话长期记忆。核心是一条规矩：**只有导入过人格（鱼格）的会话，才受这个插件影响**。
 
